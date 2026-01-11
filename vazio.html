@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Assistente QR Code - NNFD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Biblioteca QR Code -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    body {
+      background: #0f0f0f;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #reader {
+      width: 100%;
+      max-width: 400px;
+      margin: auto;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    p {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📷 Leitor QR Code NNFD</h1>
+  <p>Aponte a câmera para o QR Code</p>
+
+  <div id="reader"></div>
+
+  <script>
+    const BASE_URL =
+      "https://sites.google.com/aluno.pmf.sc.gov.br/sistema-nnfd/início/";
+
+    function onScanSuccess(decodedText, decodedResult) {
+      console.log("QR Code lido:", decodedText);
+
+      // Limpa espaços e caracteres perigosos
+      const codigo = encodeURIComponent(decodedText.trim());
+
+      const urlFinal = BASE_URL + codigo;
+
+      // Evita escanear várias vezes
+      html5QrCode.stop().then(() => {
+        window.location.href = urlFinal;
+      });
+    }
+
+    function onScanFailure(error) {
+      // Erros ignorados para leitura contínua
+    }
+
+    const html5QrCode = new Html5Qrcode("reader");
+
+    Html5Qrcode.getCameras()
+      .then(cameras => {
+        if (cameras && cameras.length) {
+          html5QrCode.start(
+            cameras[0].id,
+            {
+              fps: 10,
+              qrbox: { width: 250, height: 250 }
+            },
+            onScanSuccess,
+            onScanFailure
+          );
+        }
+      })
+      .catch(err => {
+        alert("Erro ao acessar a câmera: " + err);
+      });
+  </script>
+
+</body>
+</html>
